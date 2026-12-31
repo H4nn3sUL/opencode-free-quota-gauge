@@ -1,0 +1,6 @@
+id = "free-messages"
+name = "Free quota gauge"
+version = "2.0.0"
+contract = "1.22"
+description = "Shows a circular gauge and counter for the remaining free-model requests today, estimated from measured daily limits"
+entry = "init.js"

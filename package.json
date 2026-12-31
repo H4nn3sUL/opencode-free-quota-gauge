@@ -1,0 +1,39 @@
+{
+  "name": "opencode-free-quota-gauge",
+  "version": "2.0.0",
+  "description": "OpenCode Desktop plugin: a circular gauge and counter for the remaining free-model requests today, estimated from locally measured daily limits.",
+  "license": "MIT",
+  "author": "H4nn3sUL (https://github.com/H4nn3sUL)",
+  "homepage": "https://github.com/H4nn3sUL/opencode-free-quota-gauge#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/H4nn3sUL/opencode-free-quota-gauge.git"
+  },
+  "bugs": {
+    "url": "https://github.com/H4nn3sUL/opencode-free-quota-gauge/issues"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-desktop",
+    "opencode-plugin",
+    "free-tier",
+    "quota",
+    "rate-limit",
+    "usage",
+    "gauge",
+    "deepseek"
+  ],
+  "files": [
+    "init.js",
+    "plugin.toml",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "llms.txt",
+    "install.ps1",
+    "install.sh"
+  ],
+  "engines": {
+    "opencode": ">=2.7.0"
+  }
+}

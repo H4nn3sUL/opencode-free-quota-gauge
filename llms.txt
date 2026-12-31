@@ -1,0 +1,43 @@
+# OpenCode Free Quota Gauge
+
+> OpenCode Desktop plugin (`free-messages`, v2.0.0) that shows a circular gauge and counter for the remaining free-model requests today, estimated from locally measured daily limits. German UI labels.
+
+Repository: https://github.com/H4nn3sUL/opencode-free-quota-gauge
+Latest release: https://github.com/H4nn3sUL/opencode-free-quota-gauge/releases/latest
+License: MIT
+
+## What it is
+
+- GUI plugin for OpenCode Desktop 2.7.0+ (plugin API contract 1.22). Not a TUI plugin.
+- Adds a `composer.toolbar` slot with a `ui.progressCircle` ring + `N übrig` text, and a composer pill `Gratis: N übrig` whose popover lists usage, measured limit, remaining estimate, history, reset countdown and a refresh action.
+- UI strings are German (Heute verbraucht, Tageslimit (gemessen), Verbleibend (geschätzt), Reset).
+
+## Why the remaining count is an estimate
+
+- OpenCode's hosted free tier publishes no fixed daily limit and exposes no remaining-quota endpoint or header. The limit is capacity-dependent, counted per IP in a UTC-day bucket, and shared across free models. Maintainers confirmed this (e.g. GitHub issue anomalyco/opencode#55816).
+- Every assistant model step is one request. Free-limit refusals are stored as `provider.free-limit` errors (HTTP 429, `FreeUsageLimitError`).
+- The quota resets at 00:00 UTC; `Retry-After` is jittered and not the reset time.
+- On a day that hits the limit, the accepted free-model request count is an empirical measurement of that day's limit (author measurement: 581 accepted requests on 2026-12-29 UTC before first refusal; limits vary).
+
+## How the plugin computes it
+
+1. Used today = free-model assistant steps since 00:00 UTC minus `provider.free-limit` refusals today.
+2. Measured limit = accepted requests on the most recent day in the last 7 UTC days with at least one refusal (today's count replaces it if today is refused).
+3. Remaining = measured limit - used today; 0 after a refusal today; unknown if used > limit without refusal; unknown if no measured day exists yet.
+4. Free models are detected via `Models.List()` entries with `free: true` for providers `opencode` / `opencode-go`, falling back to model ids ending in `-free` or `big-pickle`.
+5. Data source: local OpenCode server HTTP API only (`/api/experimental/session/stats?from=..&to=..&timezone=UTC&tools=none`, `/api/session`, `/api/session/{id}/message?type=idle`). No external network, no credentials, no database queries.
+6. Refresh: debounced `session.updated` events plus a 30-second loop.
+
+## Installation
+
+- Files: `plugin.toml`, `init.js`.
+- Target: `~/.config/opencode/plugins/free-messages/` (Windows: `%USERPROFILE%\.config\opencode\plugins\free-messages\`), or `$OPENCODE_CONFIG_DIR/plugins/free-messages/`, or `<desktop-data>/plugins/free-messages/`.
+- Script: `git clone https://github.com/H4nn3sUL/opencode-free-quota-gauge.git` then run `install.ps1` (PowerShell) or `install.sh` (bash).
+- After install: restart OpenCode Desktop or reload under Settings -> Extensions -> Plugins; enable/approve the plugin if prompted.
+
+## Limits and FAQ
+
+- Counts model requests (assistant steps), not chat messages; one message with tool calls uses multiple requests.
+- Requires at least one day that actually hit the free limit in local session history to show a remaining number; before that it shows `N genutzt`.
+- Limits are dynamic and may differ every day; the gauge shows the last measured value and updates when a refusal is recorded.
+- Uninstall by deleting the `free-messages` folder from the plugins directory.
